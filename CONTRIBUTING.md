@@ -44,7 +44,7 @@ After that, open a shell inside the container and run the composer setup script:
 
 ```shell
 docker exec -u application -it survey zsh
-composer setup-dev
+composer setup:dev
 ```
 
 Customize the environment via [.env.development](.env.development).
@@ -136,7 +136,7 @@ Notes:
 Livewire asset publishing is handled by the setup script and after Composer updates. To publish assets manually:
 
 ```shell
-composer publish-assets
+composer publish:assets
 ```
 
 After making changes to assets in the [resources](resources) directory, rebuild with:
