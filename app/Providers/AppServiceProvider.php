@@ -11,19 +11,34 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use SocialiteProviders\Manager\SocialiteWasCalled;
 
 final class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureModels();
+        $this->configureAuth();
+    }
 
+    private function configureDefaults(): void
+    {
+        Date::use(CarbonImmutable::class);
+
+        DB::prohibitDestructiveCommands(app()->isProduction());
+
+        Model::shouldBeStrict();
+    }
+
+    private function configureModels(): void
+    {
+        Model::unguard();
+    }
+
+    private function configureAuth(): void
+    {
         Event::listen(function (SocialiteWasCalled $event): void {
             $oidcService = $this->app->make(OidcService::class);
 
@@ -46,18 +61,5 @@ final class AppServiceProvider extends ServiceProvider
                 }
             }
         });
-    }
-
-    private function configureDefaults(): void
-    {
-        DB::prohibitDestructiveCommands(app()->isProduction());
-
-        Date::use(CarbonImmutable::class);
-
-        Model::shouldBeStrict();
-
-        Model::unguard();
-
-        Vite::useAggressivePrefetching();
     }
 }

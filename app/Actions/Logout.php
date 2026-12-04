@@ -9,7 +9,7 @@ use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 
-final class Logout
+final readonly class Logout
 {
     /**
      * Log the current user out of the application.
