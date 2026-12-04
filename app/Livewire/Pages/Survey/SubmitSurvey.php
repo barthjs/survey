@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
@@ -23,7 +24,6 @@ use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Mary\Traits\Toast;
-use Storage;
 use Throwable;
 
 #[Layout('components.layouts.public')]
@@ -78,7 +78,7 @@ final class SubmitSurvey extends Component
         $this->description = $this->survey->description ?? '';
 
         if (
-            $this->survey->end_date?->isPast()
+            $this->survey->end_date?->isPast() === true
             && $this->survey->is_active
             && is_null($this->survey->auto_closed_at)
         ) {
@@ -219,11 +219,11 @@ final class SubmitSurvey extends Component
             ]);
 
             foreach ($this->questions as $question) {
-                if (empty($this->response[$question['id']])) {
+                if (blank($this->response[$question['id']] ?? null)) {
                     continue;
                 }
 
-                /** @var TemporaryUploadedFile|array<string>|string|null $data */
+                /** @var TemporaryUploadedFile|array<string>|string $data */
                 $data = $this->response[$question['id']];
 
                 $answer = Answer::query()->create([

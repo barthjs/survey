@@ -26,6 +26,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Mary\Traits\Toast;
+use stdClass;
 
 #[Layout('components.layouts.app')]
 final class Profile extends Component
@@ -149,7 +150,7 @@ final class Profile extends Component
         }
 
         $user = Auth::user();
-        if (empty($user->new_email)) {
+        if ($user->new_email === null || $user->new_email === '') {
             $this->error(__('Email already verified.'));
 
             return;
@@ -207,7 +208,7 @@ final class Profile extends Component
     public function twoFactorQrCodeSvg(): string
     {
         $user = Auth::user();
-        if (empty($user->two_factor_secret)) {
+        if ($user->two_factor_secret === null || $user->two_factor_secret === '') {
             return '';
         }
 
@@ -443,7 +444,7 @@ final class Profile extends Component
 
     private function loadSessions(): void
     {
-        /** @var Collection<int, object{ id: string, user_agent: string|null, ip_address: string|null, last_activity: int }> $sessions */
+        /** @var Collection<int, stdClass&object{ id: string, user_agent: string|null, ip_address: string|null, last_activity: int }> $sessions */
         $sessions = DB::table(config()->string('session.table'))
             ->where('user_id', '=', auth()->user()->id)
             ->latest('last_activity')

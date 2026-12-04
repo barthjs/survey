@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App;
 use App\Enums\QuestionType;
 use App\Models\Answer;
 use App\Models\AnswerOption;
@@ -15,6 +14,7 @@ use App\Models\Survey;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
@@ -45,7 +45,9 @@ final class DatabaseSeeder extends Seeder
             return;
         }
 
-        $admin && $this->createDemoSurveys($admin);
+        if ($admin !== null) {
+            $this->createDemoSurveys($admin);
+        }
 
         User::query()->firstOrCreate(['email' => 'user@example.com'], [
             'name' => 'Demo User',

@@ -16,7 +16,7 @@ final class Disable2FACommand extends Command
     public function handle(): int
     {
         $email = $this->argument('email');
-        if (empty($email)) {
+        if (! is_string($email) || $email === '') {
             $email = $this->ask(__('Enter email to disable 2FA'));
         }
 

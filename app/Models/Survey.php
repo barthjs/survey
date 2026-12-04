@@ -40,7 +40,7 @@ final class Survey extends Model
     /**
      * The model's default values for attributes.
      *
-     * @var array<string, string|bool>
+     * @var array<string, mixed>
      */
     protected $attributes = [
         'is_public' => false,
@@ -108,7 +108,7 @@ final class Survey extends Model
             $survey->questions->each(function (Question $question) use (&$filesToDelete): void {
                 if ($question->type === QuestionType::FILE) {
                     $question->answers()->each(function (Answer $answer) use (&$filesToDelete): void {
-                        if (! empty($answer->file_path)) {
+                        if ($answer->file_path !== null && $answer->file_path !== '') {
                             $filesToDelete[] = $answer->file_path;
                         }
                     });

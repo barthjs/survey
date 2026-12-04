@@ -153,7 +153,7 @@ final class IndexUsers extends Component
             'verified' => ['boolean'],
         ];
 
-        if (! empty($this->password)) {
+        if ($this->password !== '') {
             $rules['password'] = ['string', Password::defaults(), 'confirmed'];
         }
 
@@ -168,7 +168,7 @@ final class IndexUsers extends Component
          */
         $validated = $this->validate($rules);
 
-        if (! empty($this->password)) {
+        if ($this->password !== '') {
             $validated['password'] = Hash::make($this->password);
         }
 

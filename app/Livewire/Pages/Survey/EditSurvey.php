@@ -111,7 +111,7 @@ final class EditSurvey extends Component
             foreach ($questionsToDelete as $questionId) {
                 $question = $existingQuestions->get($questionId);
 
-                if ($question) {
+                if ($question !== null) {
                     $question->delete();
                 }
             }
@@ -123,7 +123,7 @@ final class EditSurvey extends Component
                     $question = $existingQuestions->get($questionData['id']);
                 }
 
-                if ($question) {
+                if ($question !== null) {
                     $question->update([
                         'question_text' => $questionData['question_text'],
                         'type' => $questionData['type'],
@@ -149,7 +149,7 @@ final class EditSurvey extends Component
                 foreach ($submittedOptions as $optionIndex => $optionData) {
                     if (isset($optionData['id'])) {
                         $option = $existingOptions->get($optionData['id']);
-                        if ($option) {
+                        if ($option !== null) {
                             $option->update([
                                 'option_text' => $optionData['option_text'],
                                 'order_index' => $optionIndex,
@@ -223,7 +223,7 @@ final class EditSurvey extends Component
             'description' => $this->description,
             'is_public' => $this->is_public,
             'is_active' => $this->is_active,
-            'end_date' => $this->end_date ? Date::parse($this->end_date) : null,
+            'end_date' => $this->end_date !== null && $this->end_date !== '' ? Date::parse($this->end_date) : null,
         ];
     }
 }

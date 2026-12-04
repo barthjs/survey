@@ -53,7 +53,7 @@ final readonly class OidcService
         throw_unless(config()->boolean('app.allow_registration'), RuntimeException::class, 'Registration is disabled');
 
         $email = $socialiteUser->getEmail();
-        throw_if(empty($email), RuntimeException::class, 'Provider did not return an email address');
+        throw_if($email === null || $email === '', RuntimeException::class, 'Provider did not return an email address');
 
         if (User::query()->where('email', $email)->exists()) {
             throw ValidationException::withMessages([

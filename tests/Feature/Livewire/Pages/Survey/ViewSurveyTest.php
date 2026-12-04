@@ -6,6 +6,7 @@ use App\Livewire\Pages\Survey\ViewSurvey;
 use App\Models\Survey;
 use App\Models\User;
 use App\Notifications\SurveyLinkNotification;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
 it('renders successfully', function (): void {

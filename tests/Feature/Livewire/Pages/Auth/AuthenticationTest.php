@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Livewire\Pages\Auth\Login;
 use App\Models\User;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 
 test('login screen can be rendered', function (): void {

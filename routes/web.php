@@ -37,7 +37,7 @@ Route::get('/language/{locale}', function (string $locale) {
 
 $middlewares = ['auth', EnsureUserIsActive::class];
 
-if (config('app.enable_email_verification')) {
+if (config()->boolean('app.enable_email_verification')) {
     $middlewares[] = 'verified';
 }
 

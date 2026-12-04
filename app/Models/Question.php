@@ -41,7 +41,7 @@ final class Question extends Model
     /**
      * The model's default values for attributes.
      *
-     * @var array<string, string|bool>
+     * @var array<string, mixed>
      */
     protected $attributes = [
         'is_required' => false,

@@ -123,7 +123,7 @@ final class CreateSurvey extends Component
             'description' => $this->description,
             'is_public' => $this->is_public,
             'is_active' => $this->is_active,
-            'end_date' => $this->end_date ? Date::parse($this->end_date) : null,
+            'end_date' => $this->end_date !== null && $this->end_date !== '' ? Date::parse($this->end_date) : null,
         ];
     }
 }

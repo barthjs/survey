@@ -37,7 +37,7 @@ final class Response extends Model
     /**
      * The model's default values for attributes.
      *
-     * @var array<string, string|bool>
+     * @var array<string, mixed>
      */
     protected $attributes = [
         'submitted_at' => 'now',
@@ -77,7 +77,7 @@ final class Response extends Model
             $filesToDelete = [];
 
             $response->answers->each(function (Answer $answer) use (&$filesToDelete): void {
-                if (! empty($answer->file_path)) {
+                if ($answer->file_path !== null && $answer->file_path !== '') {
                     $filesToDelete[] = $answer->file_path;
                 }
             });

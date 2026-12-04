@@ -56,7 +56,7 @@ final class User extends Authenticatable implements MustVerifyEmail
     /**
      * The model's default values for attributes.
      *
-     * @var array<string, string|bool>
+     * @var array<string, mixed>
      */
     protected $attributes = [
         'is_active' => true,
@@ -90,7 +90,7 @@ final class User extends Authenticatable implements MustVerifyEmail
         $initials = '';
 
         foreach ($words as $word) {
-            if (! empty($word)) {
+            if ($word !== '') {
                 $initials .= mb_strtoupper(mb_substr($word, 0, 1));
             }
         }
@@ -147,7 +147,7 @@ final class User extends Authenticatable implements MustVerifyEmail
                 $survey->questions->each(function (Question $question) use (&$filesToDelete): void {
                     if ($question->type === QuestionType::FILE) {
                         $question->answers->each(function (Answer $answer) use (&$filesToDelete): void {
-                            if (! empty($answer->file_path)) {
+                            if ($answer->file_path !== null && $answer->file_path !== '') {
                                 $filesToDelete[] = $answer->file_path;
                             }
                         });

@@ -40,7 +40,7 @@ final class Login extends Component
         $user = $this->validateCredentials();
 
         /** @var User $user */
-        if ($user->two_factor_enabled_at) {
+        if ($user->two_factor_enabled_at !== null) {
             Session::put('login.id', $user->id);
             Session::put('login.remember', $this->remember);
 
@@ -106,7 +106,7 @@ final class Login extends Component
     {
         $user = Auth::getProvider()->retrieveByCredentials(['email' => $this->email, 'password' => $this->password]);
 
-        if (! $user || ! Auth::getProvider()->validateCredentials($user, ['password' => $this->password])) {
+        if ($user === null || ! Auth::getProvider()->validateCredentials($user, ['password' => $this->password])) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([

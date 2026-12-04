@@ -45,7 +45,7 @@ final readonly class TwoFactorAuthenticationService
      */
     public function verify(?string $secret, string $code): bool
     {
-        if (empty($secret)) {
+        if ($secret === null || $secret === '') {
             return false;
         }
 

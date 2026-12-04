@@ -21,11 +21,11 @@ final class ResetPasswordCommand extends Command
     public function handle(): int
     {
         $email = $this->argument('email');
-        if (empty($email)) {
+        if (! is_string($email) || $email === '') {
             $email = $this->ask(__('Enter email to reset password'));
         }
 
-        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             $this->error(__('Invalid email'));
 
             return 1;
@@ -45,7 +45,7 @@ final class ResetPasswordCommand extends Command
         }
 
         $password = '';
-        while (empty($password)) {
+        while ($password === '') {
             /** @var string|null $inputPassword */
             $inputPassword = $this->secret(__('Enter new password for user: ').$user->name);
             if ($inputPassword === null || $inputPassword === '') {

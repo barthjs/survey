@@ -16,7 +16,7 @@ final class VerifyNewEmailController
         abort_unless(config()->boolean('app.enable_email_verification'), 404);
 
         $user = Auth::user();
-        if (empty($user->new_email)) {
+        if ($user->new_email === null || $user->new_email === '') {
             Session::flash('new_email', __('New email already verified.'));
 
             return to_route('profile');
@@ -30,7 +30,7 @@ final class VerifyNewEmailController
         }
 
         $testUser = User::whereEmail($user->new_email)->first();
-        if (! empty($testUser)) {
+        if ($testUser !== null) {
             $user->new_email = null;
             $user->save();
 

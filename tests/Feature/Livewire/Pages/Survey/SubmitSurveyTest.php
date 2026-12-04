@@ -12,6 +12,7 @@ use App\Models\Response;
 use App\Models\Survey;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 it('renders successfully', function (): void {

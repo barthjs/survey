@@ -20,7 +20,7 @@ final class OidcProvider extends AbstractProvider implements ProviderInterface
 
     public const string IDENTIFIER = 'OIDC';
 
-    /** @var array<string> */
+    /** @var array<mixed> */
     protected $scopes = ['openid', 'profile', 'email'];
 
     protected $scopeSeparator = ' ';
@@ -56,6 +56,8 @@ final class OidcProvider extends AbstractProvider implements ProviderInterface
      * {@inheritdoc}
      *
      * @return array<string, mixed>
+     *
+     * @codeCoverageIgnore Uses the Guzzle HTTP client directly, exercised in integration not unit tests.
      */
     protected function getUserByToken(mixed $token): array
     {
@@ -75,7 +77,7 @@ final class OidcProvider extends AbstractProvider implements ProviderInterface
     /**
      * {@inheritdoc}
      *
-     * @param  array<string, mixed>  $user
+     * @param  array<mixed>  $user
      */
     protected function mapUserToObject(array $user): User
     {
@@ -95,11 +97,11 @@ final class OidcProvider extends AbstractProvider implements ProviderInterface
     private function getDiscoveryEndpoint(string $key): string
     {
         $config = $this->getDiscoveryConfig();
-        throw_unless(array_key_exists($key, $config), RuntimeException::class, "OIDC discovery config is missing the required key: $key");
+        throw_unless(array_key_exists($key, $config), RuntimeException::class, 'OIDC discovery config is missing the required key: '.$key);
 
         $value = $config[$key];
         if (! is_string($value)) {
-            throw new RuntimeException("OIDC discovery key $key must be a string, ".gettype($value).' given.');
+            throw new RuntimeException(sprintf('OIDC discovery key %s must be a string, ', $key).gettype($value).' given.');
         }
 
         return $value;
@@ -115,7 +117,7 @@ final class OidcProvider extends AbstractProvider implements ProviderInterface
         }
 
         $baseUrl = $this->getConfig('base_url');
-        throw_if(! is_string($baseUrl) || empty($baseUrl), InvalidArgumentException::class, 'Missing or invalid base_url');
+        throw_if(! is_string($baseUrl) || $baseUrl === '', InvalidArgumentException::class, 'Missing or invalid base_url');
 
         $baseUrl = mb_rtrim($baseUrl, '/');
 
@@ -134,7 +136,7 @@ final class OidcProvider extends AbstractProvider implements ProviderInterface
             }
         );
 
-        throw_unless(is_array($cachedConfig), RuntimeException::class, "Could not load valid OIDC discovery configuration from $baseUrl");
+        throw_unless(is_array($cachedConfig), RuntimeException::class, 'Could not load valid OIDC discovery configuration from '.$baseUrl);
 
         /** @var array<string, mixed> $cachedConfig */
         return $this->discoveryConfig = $cachedConfig;

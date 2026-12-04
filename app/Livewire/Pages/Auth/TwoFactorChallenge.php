@@ -33,7 +33,7 @@ final class TwoFactorChallenge extends Component
     public function login(TwoFactorAuthenticationService $service): void
     {
         $userId = Session::get('login.id');
-        if (! $userId) {
+        if (! is_string($userId)) {
             $this->redirect(route('login'), navigate: true);
 
             return;
