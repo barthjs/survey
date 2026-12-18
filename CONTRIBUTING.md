@@ -75,7 +75,7 @@ docker compose -f compose.dev.yaml down
 docker compose -f compose.dev.yaml restart
 docker compose -f compose.dev.yaml stop
 
-# Shell into the app container as the application user 
+# Shell into the app container as the application user
 docker exec -it -u application survey zsh
 ```
 
@@ -104,14 +104,13 @@ Update dependencies:
 composer update
 
 # JS dependencies
-npx ncu -u
-npm install
+npm run update
 ```
 
 Notes:
 
-- After `composer update`, hooks will automatically publish Livewire assets, clear caches and bump the version
-  constraints.
+- After `composer update`, hooks will automatically publish Livewire assets,
+  clear caches and bump the version constraints.
 - NPM install scripts are disabled via [.npmrc](.npmrc).
 - When running commands, prefer executing them inside the container as the application user to avoid permission issues.
 
@@ -134,8 +133,8 @@ Notes:
   Parallel runs additionally create one database per process.
 - Always run `composer test` locally before opening a PR. This executes all phases defined in
   [composer.json](composer.json). The same checks run in CI for pull requests against `main`.
-- Static analysis uses PHPStan at the highest level with the project rules in [phpstan.neon](phpstan.neon) and the
-  TypeScript compiler. You can run just this phase via `composer test:types`.
+- Static analysis uses PHPStan at the highest level with the project rules in [phpstan.neon](phpstan.neon)
+  and the TypeScript compiler. You can run just this phase via `composer test:types`.
 
 ## Frontend
 
@@ -165,11 +164,6 @@ docker exec -u application -it survey zsh -c "npm run dev"
 - UI strings use the English text as key, e.g. `__('Password updated')`, and are stored in [lang/en.json](lang/en.json)
   and [lang/de.json](lang/de.json).
 - New features must include translations for all supported locales in the same PR.
-
-## IDE tips
-
-If you use PhpStorm, the repository includes ready-to-use run configurations in the [.run](.run) directory. Open the
-project in PhpStorm and the configurations will be detected automatically, so you can open a shell with a single click.
 
 ## Security
 

@@ -56,7 +56,7 @@
     "scripts": {
         "setup:dev": [
             "composer install",
-            "npm install --ignore-scripts",
+            "npm ci",
             "npm run build",
             "@publish:assets",
             "@php -r \"file_exists('.env') || copy('.env.development', '.env');\"",
