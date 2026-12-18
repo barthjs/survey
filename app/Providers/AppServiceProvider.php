@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Services\Oidc\OidcProvider;
 use App\Services\Oidc\OidcService;
 use Carbon\CarbonImmutable;
@@ -12,6 +14,8 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
+use Livewire\Livewire;
 use SocialiteProviders\Manager\SocialiteWasCalled;
 
 final class AppServiceProvider extends ServiceProvider
@@ -21,6 +25,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureModels();
         $this->configureAuth();
+        $this->configureLivewire();
     }
 
     private function configureDefaults(): void
@@ -30,6 +35,10 @@ final class AppServiceProvider extends ServiceProvider
         DB::prohibitDestructiveCommands(app()->isProduction());
 
         Model::shouldBeStrict();
+
+        // @codeCoverageIgnoreStart
+        Password::defaults(fn (): ?Password => app()->isProduction() ? Password::min(12) : null);
+        // @codeCoverageIgnoreEnd
     }
 
     private function configureModels(): void
@@ -61,5 +70,14 @@ final class AppServiceProvider extends ServiceProvider
                 }
             }
         });
+    }
+
+    private function configureLivewire(): void
+    {
+        // Livewire only repeats the route middleware registered here on its update requests
+        Livewire::addPersistentMiddleware([
+            EnsureUserIsActive::class,
+            EnsureUserIsAdmin::class,
+        ]);
     }
 }

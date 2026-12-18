@@ -9,11 +9,36 @@ use App\Models\User;
 final class UserPolicy
 {
     /**
-     * Determine whether the user can update the model.
+     * Determine whether the user can view any models.
+     */
+    public function viewAny(User $user): bool
+    {
+        return $user->is_admin;
+    }
+
+    /**
+     * Determine whether the user can view the model.
+     */
+    public function view(User $user): bool
+    {
+        return $user->is_admin;
+    }
+
+    /**
+     * Determine whether the user can create models.
+     */
+    public function create(User $user): bool
+    {
+        return $user->is_admin;
+    }
+
+    /**
+     * Determine whether the user can update the model. Admins cannot change their own account here,
+     * so that they never lock themselves out.
      */
     public function update(User $user, User $model): bool
     {
-        return $user->id !== $model->id;
+        return $user->is_admin && $user->id !== $model->id;
     }
 
     /**

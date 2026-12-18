@@ -59,6 +59,14 @@ final class IndexUsers extends Component
     public bool $is_admin = false;
 
     /**
+     * Only admins can open the page.
+     */
+    public function mount(): void
+    {
+        abort_if(auth()->user()->cannot('viewAny', User::class), 403);
+    }
+
+    /**
      * @return LengthAwarePaginator<int, User>
      */
     #[Computed]
@@ -73,16 +81,26 @@ final class IndexUsers extends Component
             ->paginate(in_array($this->perPage, $allowedPerPage, true) ? $this->perPage : $allowedPerPage[0]);
     }
 
+    /**
+     * Open the create modal with an empty form.
+     */
     public function openCreateUserModal(): void
     {
+        abort_if(auth()->user()->cannot('create', User::class), 403);
+
         $this->reset('name', 'email', 'password', 'password_confirmation', 'is_active', 'is_admin');
         $this->resetErrorBag();
 
         $this->createUserModal = true;
     }
 
+    /**
+     * Create a user with a verified email address from the form.
+     */
     public function createUser(): void
     {
+        abort_if(auth()->user()->cannot('create', User::class), 403);
+
         $this->email = mb_strtolower($this->email);
 
         /** @var array{
@@ -111,9 +129,13 @@ final class IndexUsers extends Component
         $this->success(__('User created successfully'));
     }
 
+    /**
+     * Open the edit modal with the data of the user.
+     */
     public function openEditUserModal(string $id): void
     {
         $user = User::query()->findOrFail($id);
+        abort_if(auth()->user()->cannot('update', $user), 403);
 
         $this->editUserId = $id;
         $this->name = $user->name;
@@ -129,12 +151,13 @@ final class IndexUsers extends Component
         $this->editUserModal = true;
     }
 
+    /**
+     * Save the form to the edited user. An empty password keeps the current one.
+     */
     public function updateUser(): void
     {
         $user = User::query()->findOrFail($this->editUserId);
-        if (auth()->user()->cannot('update', $user)) {
-            return;
-        }
+        abort_if(auth()->user()->cannot('update', $user), 403);
 
         $this->email = mb_strtolower($this->email);
 
@@ -189,12 +212,13 @@ final class IndexUsers extends Component
         $this->success(__('User updated successfully'));
     }
 
+    /**
+     * Delete the user confirmed in the modal.
+     */
     public function delete(): void
     {
         $user = User::query()->findOrFail($this->deletionId);
-        if (auth()->user()->cannot('delete', $user)) {
-            return;
-        }
+        abort_if(auth()->user()->cannot('delete', $user), 403);
 
         $user->delete();
 
