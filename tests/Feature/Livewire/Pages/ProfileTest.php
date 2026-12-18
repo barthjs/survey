@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Livewire\Pages\Profile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
 use function Pest\Laravel\assertDatabaseHas;
@@ -23,6 +24,8 @@ it('renders the profile page', function (): void {
 });
 
 it('can update profile information', function (): void {
+    Notification::fake();
+
     Livewire::test(Profile::class)
         ->set('name', 'Updated Name')
         ->set('email', 'updated@example.com')

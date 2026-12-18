@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Livewire\Pages\Auth\Register;
 use App\Models\User;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 
@@ -18,6 +19,8 @@ it('renders the register page', function (): void {
 });
 
 it('can register a new user', function (): void {
+    Notification::fake();
+
     livewire(Register::class)
         ->set('name', 'Test User')
         ->set('email', 'test@example.com')
