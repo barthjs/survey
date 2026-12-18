@@ -68,7 +68,7 @@ final readonly class OidcController
 
             return redirect()->intended(route('surveys.index'));
         } catch (Throwable $throwable) {
-            Session::flash('oidc_error', __('Authentication via :Provider failed.', ['provider' => $provider]));
+            Session::flash('oidc_error', __('Authentication via :provider failed.', ['provider' => $provider]));
             Log::error("OIDC Login failed for provider $provider: ".$throwable->getMessage());
 
             return redirect($returnTo);
