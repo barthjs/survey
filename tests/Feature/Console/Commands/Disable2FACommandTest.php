@@ -2,37 +2,49 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature\Console\Commands;
-
 use App\Console\Commands\Disable2FACommand;
 use App\Models\User;
-use Illuminate\Support\Str;
 
 use function Pest\Laravel\artisan;
 
 beforeEach(function (): void {
-    $this->user = User::factory()->create([
-        'email' => 'test@example.com',
-        'two_factor_secret' => Str::random(10),
-        'two_factor_recovery_codes' => [Str::random(10), Str::random(10)],
-        'two_factor_enabled_at' => now(),
-    ]);
+    $this->user = User::factory()->withTwoFactor()->create();
 });
 
-it('disables 2fa successfully for an existing user', function (): void {
-    artisan(Disable2FACommand::class, ['email' => 'test@example.com'])
-        ->expectsConfirmation(__('Disabling 2FA for user: ').$this->user->email, 'yes')
-        ->expectsOutput(__('Two factor authentication disabled.'))
-        ->assertExitCode(0);
+it('disables 2FA via email', function (): void {
+    artisan(Disable2FACommand::class, ['email' => $this->user->email])
+        ->expectsConfirmation('Disabling 2FA for user '.$this->user->email, 'yes')
+        ->expectsOutput('2FA disabled successfully')
+        ->assertSuccessful();
 
     $this->user->refresh();
     expect($this->user->two_factor_secret)->toBeNull()
-        ->and($this->user->two_factor_recovery_codes)->toBeEmpty()
+        ->and($this->user->two_factor_recovery_codes)->toBeNull()
         ->and($this->user->two_factor_enabled_at)->toBeNull();
 });
 
-it('fails when user is not found', function (): void {
+it('asks for the email when not provided', function (): void {
+    artisan(Disable2FACommand::class)
+        ->expectsQuestion('Enter email to disable 2FA', $this->user->email)
+        ->expectsConfirmation('Disabling 2FA for user '.$this->user->email, 'yes')
+        ->assertSuccessful();
+
+    expect($this->user->refresh()->two_factor_enabled_at)->toBeNull();
+});
+
+it('keeps 2FA when the confirmation is declined', function (): void {
+    artisan(Disable2FACommand::class, ['email' => $this->user->email])
+        ->expectsConfirmation('Disabling 2FA for user '.$this->user->email, 'no')
+        ->assertFailed();
+
+    $this->user->refresh();
+    expect($this->user->two_factor_secret)->not->toBeNull()
+        ->and($this->user->two_factor_recovery_codes)->not->toBeNull()
+        ->and($this->user->two_factor_enabled_at)->not->toBeNull();
+});
+
+it('fails when the user is not found', function (): void {
     artisan(Disable2FACommand::class, ['email' => 'nonexistent@example.com'])
-        ->expectsOutput(__('User not found'))
-        ->assertExitCode(1);
+        ->expectsOutput('User not found')
+        ->assertFailed();
 });

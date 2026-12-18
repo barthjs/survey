@@ -13,32 +13,35 @@ use Illuminate\Console\Command;
 #[Description('Disable 2FA for a user')]
 final class Disable2FACommand extends Command
 {
+    /**
+     * Remove the secret and the recovery codes of the user after a confirmation.
+     */
     public function handle(): int
     {
         $email = $this->argument('email');
         if (! is_string($email) || $email === '') {
-            $email = $this->ask(__('Enter email to disable 2FA'));
+            $email = $this->ask('Enter email to disable 2FA');
         }
 
         $user = User::query()->where('email', '=', $email)->first();
         if ($user === null) {
-            $this->error(__('User not found'));
+            $this->error('User not found');
 
-            return 1;
+            return self::FAILURE;
         }
 
-        if (! $this->confirm(__('Disabling 2FA for user: ').$user->email, true)) {
-            return 1;
+        if (! $this->confirm('Disabling 2FA for user '.$user->email, true)) {
+            return self::FAILURE;
         }
 
-        $user->forceFill([
+        $user->update([
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_enabled_at' => null,
-        ])->save();
+        ]);
 
-        $this->info(__('Two factor authentication disabled.'));
+        $this->info('2FA disabled successfully');
 
-        return 0;
+        return self::SUCCESS;
     }
 }

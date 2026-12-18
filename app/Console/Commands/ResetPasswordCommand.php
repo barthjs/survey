@@ -5,59 +5,51 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Models\User;
-use Exception;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 
 #[Signature('reset-password {email?}')]
 #[Description('Reset the password for a user')]
 final class ResetPasswordCommand extends Command
 {
+    /**
+     * Set a new password for the user and end all sessions and open password resets.
+     */
     public function handle(): int
     {
         $email = $this->argument('email');
         if (! is_string($email) || $email === '') {
-            $email = $this->ask(__('Enter email to reset password'));
+            $email = $this->ask('Enter email to reset password');
         }
 
-        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            $this->error(__('Invalid email'));
+        $user = User::query()->where('email', '=', $email)->first();
+        if ($user === null) {
+            $this->error('User not found');
 
-            return 1;
+            return self::FAILURE;
         }
 
-        try {
-            /** @var string $email */
-            $user = User::query()->where('email', $email)->firstOrFail();
-        } catch (ModelNotFoundException) {
-            $this->error(__('User not found'));
-
-            return 1;
-        }
-
-        if (! $this->confirm(__('Resetting password for user: ').$user->name, true)) {
-            return 1;
+        if (! $this->confirm('Resetting password for user '.$user->email, true)) {
+            return self::SUCCESS;
         }
 
         $password = '';
         while ($password === '') {
             /** @var string|null $inputPassword */
-            $inputPassword = $this->secret(__('Enter new password for user: ').$user->name);
+            $inputPassword = $this->secret('Enter new password for user: '.$user->email);
             if ($inputPassword === null || $inputPassword === '') {
-                $this->error(__('Password cannot be empty'));
+                $this->error('Password cannot be empty');
 
                 continue;
             }
 
             /** @var string|null $confirmPassword */
-            $confirmPassword = $this->secret(__('Confirm password'));
+            $confirmPassword = $this->secret('Confirm password');
             if ($confirmPassword === null || $inputPassword !== $confirmPassword) {
-                $this->error(__('Passwords do not match'));
+                $this->error('Passwords do not match');
 
                 continue;
             }
@@ -65,27 +57,20 @@ final class ResetPasswordCommand extends Command
             $password = $inputPassword;
         }
 
-        try {
-            $user->password = Hash::make($password);
-            $user->remember_token = null;
-            $user->save();
+        $user->password = Hash::make($password);
+        $user->remember_token = null;
+        $user->save();
 
-            DB::table(config()->string('auth.passwords.users.table'))
-                ->where('email', $email)
-                ->delete();
+        DB::table(config()->string('auth.passwords.users.table'))
+            ->where('email', $user->email)
+            ->delete();
 
-            DB::table(config()->string('session.table'))
-                ->where('user_id', $user->id)
-                ->delete();
+        DB::table(config()->string('session.table'))
+            ->where('user_id', $user->id)
+            ->delete();
 
-            $this->info(__('Password reset successfully'));
-        } catch (Exception $exception) {
-            Log::error(__('Password reset failed for user: ').$email, ['exception' => $exception]);
-            $this->error(__('An error occurred while resetting the password.'));
+        $this->info('Password reset successfully');
 
-            return 1;
-        }
-
-        return 0;
+        return self::SUCCESS;
     }
 }

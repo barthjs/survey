@@ -59,4 +59,19 @@ final class UserFactory extends Factory
     {
         return $this->state(['is_admin' => true]);
     }
+
+    /**
+     * Indicate that the user has set up two factor authentication.
+     */
+    public function withTwoFactor(): self
+    {
+        return $this->state([
+            'two_factor_secret' => Str::random(10),
+            'two_factor_recovery_codes' => [
+                Str::random(10),
+                Str::random(10),
+            ],
+            'two_factor_enabled_at' => now(),
+        ]);
+    }
 }
