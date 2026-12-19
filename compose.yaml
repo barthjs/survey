@@ -1,6 +1,6 @@
 services:
   survey:
-    image: barthjs/survey:latest
+    image: barthjs/survey:1
     container_name: survey
     restart: unless-stopped
     stop_grace_period: 90s
