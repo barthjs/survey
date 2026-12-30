@@ -14,6 +14,10 @@
 
 </div>
 
+> [!IMPORTANT]
+> Survey is no longer maintained. The application and its published Docker images receive no further updates,
+> including security fixes.
+
 <hr>
 
 <a id="readme-top"></a>
@@ -35,7 +39,6 @@
     <li><a href="#screenshots">Screenshots</a></li>
     <li><a href="#updating">Updating</a></li>
     <li><a href="#backup">Backup</a></li>
-    <li><a href="#contributing">Contributing</a></li>
     <li><a href="#development">Development</a></li>
     <li><a href="#built-with">Built With</a></li>
     <li><a href="#license">License</a></li>
@@ -222,13 +225,6 @@ docker compose pull && docker compose up -d
 ## Backup
 
 Back up all Docker volumes used in the [compose.yaml](compose.yaml) as well as the `.env`.
-
-## Contributing
-
-Contributions are welcome. If you encounter a bug, have a feature request, or need support, feel free
-to [open an issue](https://github.com/barthjs/survey/issues/).
-
-Please read the [contributing guidelines](CONTRIBUTING.md) for more details.
 
 ## Development
 
