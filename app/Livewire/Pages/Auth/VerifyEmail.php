@@ -42,7 +42,7 @@ final class VerifyEmail extends Component
             return;
         }
 
-        RateLimiter::hit($key, 3600);
+        RateLimiter::increment($key, 3600);
 
         dispatch(new SendEmailVerificationJob($user, app()->getLocale()));
 

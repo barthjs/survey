@@ -143,7 +143,7 @@ final class ViewSurvey extends Component
             ]);
         }
 
-        RateLimiter::hit($key, 86400);
+        RateLimiter::increment($key, 86400);
 
         Notification::route('mail', $this->email)->notify(new SurveyLinkNotification($this->survey->id, $this->email)->locale(app()->getLocale()));
 

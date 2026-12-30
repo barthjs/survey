@@ -43,7 +43,7 @@ final class ForgotPassword extends Component
             return;
         }
 
-        RateLimiter::hit($key, 3600);
+        RateLimiter::increment($key, 3600);
 
         dispatch(new SendPasswordResetLinkJob(['email' => $this->email], app()->getLocale()));
 

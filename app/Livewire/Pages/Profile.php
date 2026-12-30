@@ -164,7 +164,7 @@ final class Profile extends Component
             return;
         }
 
-        RateLimiter::hit($key);
+        RateLimiter::increment($key);
 
         Notification::route('mail', $user->new_email)->notify(new VerifyNewEmailNotification($user->id, $user->new_email)->locale(app()->getLocale()));
 
